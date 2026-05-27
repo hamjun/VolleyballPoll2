@@ -1,0 +1,16 @@
+{
+  "name": "poll-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A mobile-friendly shared polling app.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.8"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/state",
+      "destination": "/api/state.mjs"
+    },
+    {
+      "source": "/api/reset",
+      "destination": "/api/reset.mjs"
+    },
+    {
+      "source": "/",
+      "destination": "/index.html"
+    }
+  ]
+}

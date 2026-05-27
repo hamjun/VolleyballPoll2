@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Poll Studio</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f3ee;
+        --panel: #ffffff;
+        --ink: #202124;
+        --muted: #666c73;
+        --line: #dadde2;
+        --primary: #0f766e;
+        --primary-strong: #115e59;
+        --accent: #e0a51d;
+        --danger: #b42318;
+        --shadow: 0 16px 42px rgba(31, 35, 40, 0.11);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        background:
+          linear-gradient(135deg, rgba(15, 118, 110, 0.1), transparent 34%),
+          linear-gradient(315deg, rgba(224, 165, 29, 0.14), transparent 32%),
+          var(--bg);
+        color: var(--ink);
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.52;
+      }
+
+      .app {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 32px 0;
+      }
+
+      header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 14px;
+        align-items: start;
+        margin-bottom: 18px;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        max-width: 780px;
+        font-size: clamp(2.25rem, 5vw, 4.6rem);
+        line-height: 0.98;
+        letter-spacing: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .subtitle {
+        max-width: 600px;
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.55;
+      }
+
+      .title-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .title-editor {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .title-editor input {
+        min-height: 52px;
+        font-size: 1.2rem;
+        font-weight: 850;
+      }
+
+      .reset-button {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.78);
+        color: var(--muted);
+      }
+
+      .reset-button:hover {
+        color: var(--danger);
+        border-color: rgba(180, 35, 24, 0.35);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+
+      .panel {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(218, 221, 226, 0.86);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+      }
+
+      .panel-inner {
+        padding: 18px;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .section-title h2 {
+        font-size: 1rem;
+        letter-spacing: 0;
+      }
+
+      .pill {
+        min-width: 34px;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: rgba(15, 118, 110, 0.11);
+        color: var(--primary-strong);
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--muted);
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+
+      .input-row {
+        display: flex;
+        gap: 8px;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        min-height: 44px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        outline: none;
+      }
+
+      input[type="text"]:focus {
+        border-color: rgba(15, 118, 110, 0.72);
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+      }
+
+      .primary-button,
+      .quiet-button,
+      .danger-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        border-radius: 8px;
+        font-weight: 800;
+      }
+
+      .primary-button {
+        padding: 0 16px;
+        background: var(--primary);
+        color: #fff;
+      }
+
+      .primary-button:hover {
+        background: var(--primary-strong);
+      }
+
+      .quiet-button {
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--muted);
+      }
+
+      .quiet-button:hover {
+        border-color: rgba(15, 118, 110, 0.45);
+        color: var(--primary-strong);
+      }
+
+      .danger-button {
+        border: 1px solid rgba(180, 35, 24, 0.22);
+        background: rgba(180, 35, 24, 0.07);
+        color: var(--danger);
+      }
+
+      .danger-button:hover {
+        background: rgba(180, 35, 24, 0.12);
+      }
+
+      .current-user {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 14px;
+        padding: 12px;
+        border-radius: 8px;
+        background: rgba(15, 118, 110, 0.08);
+      }
+
+      .current-user strong {
+        display: block;
+      }
+
+      .current-user span {
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .voters {
+        display: grid;
+        gap: 9px;
+        margin-top: 20px;
+      }
+
+      .voter-button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 42px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        text-align: left;
+      }
+
+      .voter-button.active {
+        border-color: rgba(15, 118, 110, 0.5);
+        background: rgba(15, 118, 110, 0.08);
+        color: var(--primary-strong);
+        font-weight: 800;
+      }
+
+      .options {
+        display: grid;
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .option {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .option-main {
+        min-width: 0;
+      }
+
+      .option-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 32px;
+      }
+
+      .option-title {
+        overflow-wrap: anywhere;
+        font-size: 1.05rem;
+        font-weight: 850;
+      }
+
+      .vote-count {
+        color: var(--muted);
+        font-size: 0.9rem;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .bar {
+        height: 10px;
+        margin: 12px 0 10px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #eceff1;
+      }
+
+      .bar-fill {
+        width: 0%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        transition: width 180ms ease;
+      }
+
+      .names {
+        min-height: 21px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+      }
+
+      .option-actions {
+        display: flex;
+        gap: 8px;
+        align-items: start;
+      }
+
+      .icon {
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+      }
+
+      .empty {
+        padding: 22px;
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .hint {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.45;
+      }
+
+      .editing {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 8px;
+      }
+
+      .toast {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        max-width: min(360px, calc(100% - 40px));
+        padding: 12px 14px;
+        border-radius: 8px;
+        background: #202124;
+        color: #fff;
+        box-shadow: var(--shadow);
+        transform: translateY(18px);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          transform 160ms ease,
+          opacity 160ms ease;
+      }
+
+      .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      @media (max-width: 820px) {
+        .app {
+          width: 100%;
+          padding: 14px 10px 22px;
+        }
+
+        .grid {
+          display: block;
+        }
+
+        header {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 12px;
+        }
+
+        h1 {
+          font-size: 2.45rem;
+          line-height: 1;
+        }
+
+        .subtitle {
+          font-size: 0.95rem;
+        }
+
+        .title-actions {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .title-actions button,
+        .reset-button {
+          width: 100%;
+        }
+
+        .panel {
+          margin-bottom: 16px;
+          border-radius: 0;
+          box-shadow: none;
+        }
+
+        .panel-inner {
+          padding: 16px;
+        }
+
+        .input-row {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+        }
+
+        .primary-button {
+          padding: 0 14px;
+        }
+
+        .option {
+          grid-template-columns: 1fr;
+          padding: 14px;
+        }
+
+        .option-actions {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          align-items: stretch;
+        }
+
+        .option-actions button {
+          flex: 1;
+        }
+
+        .title-editor,
+        .editing {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header>
+        <div id="titleArea"></div>
+        <div class="title-actions">
+          <button class="quiet-button" id="editTitle" type="button" title="Edit title" aria-label="Edit title">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+          </button>
+          <button class="reset-button" id="resetPoll" title="Reset poll" aria-label="Reset poll">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18" />
+              <path d="M8 6V4h8v2" />
+              <path d="M19 6l-1 14H6L5 6" />
+              <path d="M10 11v5" />
+              <path d="M14 11v5" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="grid">
+        <aside class="panel">
+          <div class="panel-inner">
+            <div class="section-title">
+              <h2>Voters</h2>
+              <span class="pill" id="voterTotal">0</span>
+            </div>
+
+            <form id="nameForm">
+              <label for="nameInput">Your name</label>
+              <div class="input-row">
+                <input id="nameInput" type="text" autocomplete="name" maxlength="40" placeholder="Type a name" />
+                <button class="primary-button" type="submit">Join</button>
+              </div>
+            </form>
+
+            <div id="currentUser"></div>
+            <div class="voters" id="voterList"></div>
+          </div>
+        </aside>
+
+        <section class="panel">
+          <div class="panel-inner">
+            <div class="section-title">
+              <h2>Options</h2>
+              <span class="pill" id="optionTotal">0</span>
+            </div>
+
+            <form id="optionForm">
+              <label for="optionInput">Add or edit choices</label>
+              <div class="input-row">
+                <input id="optionInput" type="text" maxlength="80" placeholder="Add an option" />
+                <button class="primary-button" type="submit">Add</button>
+              </div>
+            </form>
+
+            <p class="hint">Each person can vote once per option and can tap again to cancel their own vote.</p>
+
+            <div class="options" id="optionList" aria-live="polite"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const API_STATE = "/api/state";
+      const API_RESET = "/api/reset";
+      const ACTIVE_VOTER_KEY = "poll-studio-active-voter";
+
+      const defaultState = {
+        title: "Poll Studio",
+        activeVoterId: "",
+        voters: [],
+        options: [
+          { id: crypto.randomUUID(), text: "Pizza", votes: [] },
+          { id: crypto.randomUUID(), text: "Tacos", votes: [] },
+          { id: crypto.randomUUID(), text: "Sushi", votes: [] },
+        ],
+      };
+
+      let state = structuredClone(defaultState);
+      let editingOptionId = "";
+      let isEditingTitle = false;
+      let toastTimer = 0;
+      let isSaving = false;
+      let activeVoterId = localStorage.getItem(ACTIVE_VOTER_KEY) || "";
+
+      const titleArea = document.querySelector("#titleArea");
+      const editTitle = document.querySelector("#editTitle");
+      const nameForm = document.querySelector("#nameForm");
+      const nameInput = document.querySelector("#nameInput");
+      const optionForm = document.querySelector("#optionForm");
+      const optionInput = document.querySelector("#optionInput");
+      const currentUser = document.querySelector("#currentUser");
+      const voterList = document.querySelector("#voterList");
+      const optionList = document.querySelector("#optionList");
+      const voterTotal = document.querySelector("#voterTotal");
+      const optionTotal = document.querySelector("#optionTotal");
+      const resetPoll = document.querySelector("#resetPoll");
+      const toast = document.querySelector("#toast");
+
+      async function loadState() {
+        try {
+          const response = await fetch(API_STATE, { cache: "no-store" });
+          state = { ...structuredClone(defaultState), ...(await response.json()) };
+          render();
+        } catch {
+          showToast("Could not reach the shared poll server.");
+        }
+      }
+
+      async function saveState() {
+        isSaving = true;
+        try {
+          const response = await fetch(API_STATE, {
+            method: "PUT",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(state),
+          });
+          state = { ...structuredClone(defaultState), ...(await response.json()) };
+          render();
+        } catch {
+          showToast("Could not save to the shared poll server.");
+        } finally {
+          isSaving = false;
+        }
+      }
+
+      async function refreshState() {
+        if (isSaving || isEditingTitle || editingOptionId) return;
+        await loadState();
+      }
+
+      function normalizeText(value) {
+        return value.trim().replace(/\s+/g, " ");
+      }
+
+      function activeVoter() {
+        return state.voters.find((voter) => voter.id === activeVoterId);
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+
+      function icon(name) {
+        const icons = {
+          check: '<path d="M20 6 9 17l-5-5" />',
+          edit: '<path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />',
+          trash: '<path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" />',
+          x: '<path d="M18 6 6 18" /><path d="m6 6 12 12" />',
+        };
+        return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+      }
+
+      function render() {
+        const voter = activeVoter();
+        document.title = state.title;
+        voterTotal.textContent = state.voters.length;
+        optionTotal.textContent = state.options.length;
+        titleArea.innerHTML = renderTitle();
+
+        currentUser.innerHTML = voter
+          ? `<div class="current-user"><div><strong>${escapeHtml(voter.name)}</strong><span>Active voter</span></div><button class="quiet-button" type="button" data-action="leave">Switch</button></div>`
+          : "";
+
+        voterList.innerHTML = state.voters.length
+          ? state.voters
+              .map((item) => {
+                const isActive = item.id === activeVoterId;
+                return `<button class="voter-button ${isActive ? "active" : ""}" type="button" data-voter-id="${item.id}">
+                  <span>${escapeHtml(item.name)}</span>
+                  <span>${voteTotalFor(item.id)}</span>
+                </button>`;
+              })
+              .join("")
+          : `<div class="empty">No voters yet.</div>`;
+
+        const maxVotes = Math.max(1, ...state.options.map((option) => option.votes.length));
+        optionList.innerHTML = state.options.length
+          ? state.options
+              .map((option) => renderOption(option, maxVotes, voter))
+              .join("")
+          : `<div class="empty">No options yet. Add the first one above.</div>`;
+      }
+
+      function renderTitle() {
+        if (isEditingTitle) {
+          return `<div class="title-editor">
+            <input id="titleInput" type="text" maxlength="60" value="${escapeAttribute(state.title)}" aria-label="Poll title" />
+            <button class="primary-button" type="button" data-action="save-title" title="Save title" aria-label="Save title">${icon("check")}</button>
+            <button class="quiet-button" type="button" data-action="cancel-title" title="Cancel title" aria-label="Cancel title">${icon("x")}</button>
+          </div>`;
+        }
+
+        return `<h1>${escapeHtml(state.title)}</h1>
+          <p class="subtitle">Add your name, vote on any option you like, change your mind, and keep the options list fresh as the group decides.</p>`;
+      }
+
+      function renderOption(option, maxVotes, voter) {
+        if (editingOptionId === option.id) {
+          return `<article class="option">
+            <div class="editing">
+              <input type="text" value="${escapeAttribute(option.text)}" maxlength="80" data-edit-input="${option.id}" aria-label="Edit option" />
+              <button class="primary-button" type="button" data-action="save-option" data-option-id="${option.id}" title="Save option" aria-label="Save option">${icon("check")}</button>
+              <button class="quiet-button" type="button" data-action="cancel-edit" title="Cancel edit" aria-label="Cancel edit">${icon("x")}</button>
+            </div>
+          </article>`;
+        }
+
+        const hasVote = voter ? option.votes.includes(voter.id) : false;
+        const names = option.votes
+          .map((id) => state.voters.find((item) => item.id === id)?.name)
+          .filter(Boolean)
+          .join(", ");
+        const width = Math.round((option.votes.length / maxVotes) * 100);
+
+        return `<article class="option">
+          <div class="option-main">
+            <div class="option-top">
+              <h3 class="option-title">${escapeHtml(option.text)}</h3>
+              <span class="vote-count">${option.votes.length} vote${option.votes.length === 1 ? "" : "s"}</span>
+            </div>
+            <div class="bar" aria-hidden="true"><div class="bar-fill" style="width: ${width}%"></div></div>
+            <p class="names">${names ? escapeHtml(names) : "No votes yet"}</p>
+          </div>
+          <div class="option-actions">
+            <button class="${hasVote ? "danger-button" : "primary-button"}" type="button" data-action="vote" data-option-id="${option.id}" title="${hasVote ? "Cancel vote" : "Vote"}" aria-label="${hasVote ? "Cancel vote" : "Vote"}">
+              ${hasVote ? icon("x") : icon("check")}
+            </button>
+            <button class="quiet-button" type="button" data-action="edit-option" data-option-id="${option.id}" title="Edit option" aria-label="Edit option">${icon("edit")}</button>
+            <button class="danger-button" type="button" data-action="delete-option" data-option-id="${option.id}" title="Delete option" aria-label="Delete option">${icon("trash")}</button>
+          </div>
+        </article>`;
+      }
+
+      function voteTotalFor(voterId) {
+        return state.options.filter((option) => option.votes.includes(voterId)).length;
+      }
+
+      function addVoter(name) {
+        const existing = state.voters.find((voter) => voter.name.toLowerCase() === name.toLowerCase());
+        if (existing) {
+          activeVoterId = existing.id;
+          localStorage.setItem(ACTIVE_VOTER_KEY, activeVoterId);
+          showToast(`Welcome back, ${existing.name}.`);
+          return;
+        }
+
+        const voter = { id: crypto.randomUUID(), name };
+        state.voters.push(voter);
+        activeVoterId = voter.id;
+        localStorage.setItem(ACTIVE_VOTER_KEY, activeVoterId);
+        showToast(`${name} joined the poll.`);
+      }
+
+      function addOption(text) {
+        const duplicate = state.options.some((option) => option.text.toLowerCase() === text.toLowerCase());
+        if (duplicate) {
+          showToast("That option already exists.");
+          return;
+        }
+        state.options.push({ id: crypto.randomUUID(), text, votes: [] });
+      }
+
+      function toggleVote(optionId) {
+        const voter = activeVoter();
+        if (!voter) {
+          showToast("Add or select your name before voting.");
+          nameInput.focus();
+          return;
+        }
+
+        state.options = state.options.map((option) => {
+          if (option.id !== optionId) return option;
+          const voted = option.votes.includes(voter.id);
+          return {
+            ...option,
+            votes: voted
+              ? option.votes.filter((id) => id !== voter.id)
+              : [...option.votes, voter.id],
+          };
+        });
+      }
+
+      function saveEditedOption(optionId) {
+        const editInput = document.querySelector(`[data-edit-input="${optionId}"]`);
+        const text = normalizeText(editInput.value);
+        if (!text) {
+          showToast("Options need a name.");
+          editInput.focus();
+          return;
+        }
+
+        const duplicate = state.options.some(
+          (option) => option.id !== optionId && option.text.toLowerCase() === text.toLowerCase(),
+        );
+        if (duplicate) {
+          showToast("That option already exists.");
+          editInput.focus();
+          return;
+        }
+
+        state.options = state.options.map((option) => (option.id === optionId ? { ...option, text } : option));
+        editingOptionId = "";
+      }
+
+      function saveTitle() {
+        const titleInput = document.querySelector("#titleInput");
+        const title = normalizeText(titleInput.value);
+        if (!title) {
+          showToast("The poll needs a title.");
+          titleInput.focus();
+          return;
+        }
+        state.title = title;
+        isEditingTitle = false;
+      }
+
+      function deleteOption(optionId) {
+        state.options = state.options.filter((option) => option.id !== optionId);
+        if (editingOptionId === optionId) editingOptionId = "";
+      }
+
+      function resetAll() {
+        state = structuredClone(defaultState);
+        state.options = state.options.map((option) => ({ ...option, id: crypto.randomUUID() }));
+        editingOptionId = "";
+        isEditingTitle = false;
+      }
+
+      function escapeHtml(value) {
+        return value.replace(/[&<>"']/g, (character) => {
+          const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" };
+          return entities[character];
+        });
+      }
+
+      function escapeAttribute(value) {
+        return escapeHtml(value);
+      }
+
+      nameForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = normalizeText(nameInput.value);
+        if (!name) return;
+        addVoter(name);
+        nameInput.value = "";
+        saveState();
+      });
+
+      optionForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = normalizeText(optionInput.value);
+        if (!text) return;
+        addOption(text);
+        optionInput.value = "";
+        saveState();
+      });
+
+      document.addEventListener("click", (event) => {
+        const voterButton = event.target.closest("[data-voter-id]");
+        const actionButton = event.target.closest("[data-action]");
+
+        if (voterButton) {
+          activeVoterId = voterButton.dataset.voterId;
+          localStorage.setItem(ACTIVE_VOTER_KEY, activeVoterId);
+          render();
+          return;
+        }
+
+        if (!actionButton) return;
+
+        const action = actionButton.dataset.action;
+        const optionId = actionButton.dataset.optionId;
+
+        if (action === "leave") {
+          activeVoterId = "";
+          localStorage.removeItem(ACTIVE_VOTER_KEY);
+        }
+        if (action === "vote") toggleVote(optionId);
+        if (action === "edit-option") editingOptionId = optionId;
+        if (action === "cancel-edit") editingOptionId = "";
+        if (action === "save-option") saveEditedOption(optionId);
+        if (action === "delete-option") deleteOption(optionId);
+        if (action === "save-title") saveTitle();
+        if (action === "cancel-title") isEditingTitle = false;
+
+        if (["leave", "edit-option", "cancel-edit", "cancel-title"].includes(action)) {
+          render();
+          if (action === "edit-option") {
+            document.querySelector(`[data-edit-input="${optionId}"]`)?.focus();
+          }
+          return;
+        }
+
+        saveState();
+      });
+
+      editTitle.addEventListener("click", () => {
+        isEditingTitle = true;
+        render();
+        document.querySelector("#titleInput")?.focus();
+      });
+
+      resetPoll.addEventListener("click", () => {
+        const shouldReset = confirm("Reset the poll, voters, and votes?");
+        if (!shouldReset) return;
+        resetAll();
+        fetch(API_RESET, { method: "POST" })
+          .then((response) => response.json())
+          .then((nextState) => {
+            state = { ...structuredClone(defaultState), ...nextState };
+            render();
+          })
+          .catch(() => showToast("Could not reset the shared poll."));
+      });
+
+      optionList.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter") return;
+        const editInput = event.target.closest("[data-edit-input]");
+        if (!editInput) return;
+        saveEditedOption(editInput.dataset.editInput);
+        saveState();
+      });
+
+      titleArea.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter") return;
+        const titleInput = event.target.closest("#titleInput");
+        if (!titleInput) return;
+        saveTitle();
+        saveState();
+      });
+
+      render();
+      loadState();
+      setInterval(refreshState, 1200);
+    </script>
+  </body>
+</html>
