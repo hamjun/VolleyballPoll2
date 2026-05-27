@@ -50,3 +50,10 @@ export async function POST() {
     return json({ error: error.message }, 500);
   }
 }
+
+export default {
+  async fetch(request) {
+    if (request.method === "POST") return POST(request);
+    return json({ error: "Method not allowed." }, 405);
+  },
+};

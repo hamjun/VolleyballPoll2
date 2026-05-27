@@ -595,25 +595,28 @@
       async function loadState() {
         try {
           const response = await fetch(API_STATE, { cache: "no-store" });
+          if (!response.ok) throw new Error(await response.text());
           state = { ...structuredClone(defaultState), ...(await response.json()) };
           render();
-        } catch {
-          showToast("Could not reach the shared poll server.");
+        } catch (error) {
+          showToast(`Could not reach the shared poll server. ${error.message}`);
         }
       }
 
       async function saveState() {
         isSaving = true;
         try {
+          render();
           const response = await fetch(API_STATE, {
             method: "PUT",
             headers: { "content-type": "application/json" },
             body: JSON.stringify(state),
           });
+          if (!response.ok) throw new Error(await response.text());
           state = { ...structuredClone(defaultState), ...(await response.json()) };
           render();
-        } catch {
-          showToast("Could not save to the shared poll server.");
+        } catch (error) {
+          showToast(`Could not save to the shared poll server. ${error.message}`);
         } finally {
           isSaving = false;
         }
@@ -904,12 +907,15 @@
         if (!shouldReset) return;
         resetAll();
         fetch(API_RESET, { method: "POST" })
-          .then((response) => response.json())
+          .then(async (response) => {
+            if (!response.ok) throw new Error(await response.text());
+            return response.json();
+          })
           .then((nextState) => {
             state = { ...structuredClone(defaultState), ...nextState };
             render();
           })
-          .catch(() => showToast("Could not reset the shared poll."));
+          .catch((error) => showToast(`Could not reset the shared poll. ${error.message}`));
       });
 
       optionList.addEventListener("keydown", (event) => {

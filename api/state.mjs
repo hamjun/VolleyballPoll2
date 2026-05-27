@@ -96,3 +96,11 @@ export async function PUT(request) {
     return json({ error: error.message }, 400);
   }
 }
+
+export default {
+  async fetch(request) {
+    if (request.method === "GET") return GET(request);
+    if (request.method === "PUT") return PUT(request);
+    return json({ error: "Method not allowed." }, 405);
+  },
+};
